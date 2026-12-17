@@ -27,8 +27,6 @@ def reconstruction(came_from, current):
 
 
 # gm = gamemap,
-
-
 def A_star_search(gm, start, goal, step_cost):
 
     g_cost = {tile: float("inf") for tile in gm.open}
@@ -70,12 +68,6 @@ def A_star_search(gm, start, goal, step_cost):
 
     return None, nodes_checked
 
-    # try to return a (path nodes)
-    # where path is a list of tiles from start to goal, and nodes is how many tiles were checked
-
-    # you can delete all the raise NotImplemntedError when done, just here so you can run main.py
-    # raise NotImplementedError("A_star_search in pathfinding.py is not finished yet")
-
 
 def exposed_cost(tile, exposure, w):
     return 1 + (w * exposure.get(tile, 0))
@@ -90,7 +82,7 @@ def risk_aware_A_star_search(gm, start, goal, exposure, w):
     came_from = {}
 
     f_cost = {tile: float("inf") for tile in gm.open}
-    f_cost[start] = h_manhattan(start, goal) * w
+    f_cost[start] = h_manhattan(start, goal)
 
     open_set = [(f_cost[start], start)]
     closed = set()
@@ -113,12 +105,12 @@ def risk_aware_A_star_search(gm, start, goal, exposure, w):
             if n not in gm.open or n in closed:
                 continue
 
-            holder_g = g_cost[current] + exposed_cost(current, exposure, w)
+            holder_g = g_cost[current] + exposed_cost(n, exposure, w)
 
             if holder_g < g_cost[n]:
                 came_from[n] = current
                 g_cost[n] = holder_g
-                f_cost[n] = holder_g + (h_manhattan(n, goal) * w)
+                f_cost[n] = holder_g + h_manhattan(n, goal)
                 heapq.heappush(open_set, (f_cost[n], n))
 
     return None, nodes_checked
@@ -126,7 +118,7 @@ def risk_aware_A_star_search(gm, start, goal, exposure, w):
 
 def tick_risk(world, tile, tick):
     r = world.risk[tick % world.P].get(tile, 0)
-    return 1 + PLAN_SEEN_BASE * (r > 0) + PLAN_SEEN_BASE * r
+    return 1 + PLAN_SEEN_BASE * (r > 0) + PLAN_SEEN_COST * r
 
 
 # t0 = starting tick
@@ -179,7 +171,7 @@ def spacetime_search(world, start, goal, t0=0):
             if n_state in closed:
                 continue
 
-            holder_g = g_cost[state] + tick_risk(world, tile, tick)
+            holder_g = g_cost[state] + tick_risk(world, n, next_tick)
             if holder_g < g_cost.get(n_state, float("inf")):
                 came_from[n_state] = state
                 g_cost[n_state] = holder_g
@@ -227,7 +219,7 @@ class DStarLite:
     def top(self):
         while self.open_set:
             k1, k2, tile = self.open_set[0]
-            if (self.g[tile], self.rhs[tile]) == (float("inf"), float("inf")):
+            if self.g[tile] == self.rhs[tile]:
                 heapq.heappop(self.open_set)
                 continue
             curr = self.key(tile)
@@ -285,9 +277,10 @@ class DStarLite:
         self.km += abs(self.pos[0] - new_pos[0]) + abs(self.pos[1] - new_pos[1])
         self.pos = new_pos
 
+        # a tile's cost is used by its neighbors, so those are the ones to update
         for tile in changed:
-            if tile in self.gm.open:
-                self.update(tile)
+            for u in _neighbors(tile, self.gm.open):
+                self.update(u)
 
         self.shortest_path()
 

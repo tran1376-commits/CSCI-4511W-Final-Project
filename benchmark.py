@@ -1,3 +1,7 @@
+# NOTE: Most of this code is from my internship (co-developed), 
+# where it was used to run tests and collect stats.
+# I changed it to run every pathfinding algorithm on every map and save results.csv.
+
 # runs every algorithm on every map and saves the stats to results.csv for the report.
 
 import csv

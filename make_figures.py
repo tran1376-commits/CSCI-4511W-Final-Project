@@ -1,5 +1,6 @@
-# NOTE: This project is based in part on work from a previous internship.
-# Some code and ideas were adapted and rewritten for this project.
+# NOTE: Most of this code is from my internship (co-developed), 
+# where it was used to make charts from results.
+# I changed it to draw the maps, escape rates, search effort, and other figures for this project.
 
 """Creates the report figures using the benchmark results.
 
